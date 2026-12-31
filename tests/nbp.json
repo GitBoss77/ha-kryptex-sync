@@ -1,0 +1,11 @@
+{
+  "table": "A",
+  "code": "USD",
+  "rates": [
+    {
+      "no": "sample",
+      "effectiveDate": "2026-12-11",
+      "mid": 4.0
+    }
+  ]
+}

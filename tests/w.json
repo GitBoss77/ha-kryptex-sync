@@ -1,0 +1,19 @@
+{
+  "results": [
+    {
+      "worker": "rig1",
+      "status": "online",
+      "avg_hashrate_24h": "100000000000000"
+    },
+    {
+      "worker": "rig2",
+      "status": "online",
+      "avg_hashrate_24h": "100000000000000"
+    },
+    {
+      "worker": "rig3",
+      "status": "online",
+      "avg_hashrate_24h": "100000000000000"
+    }
+  ]
+}
