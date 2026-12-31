@@ -1,0 +1,16 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kryptex Sync</title><style>
+body{margin:0;background:#101923;color:#e9f1fa;font:16px system-ui}main{max-width:1050px;margin:auto;padding:22px}
+h1{font-size:26px;margin:0 0 8px}.dim{color:#aabbce}button{padding:13px 17px;margin:6px 8px 6px 0;border:0;border-radius:12px;background:#3bb7e5;color:#081721;font-weight:650;cursor:pointer}
+.box{background:#1a2938;padding:18px;border-radius:16px;margin:18px 0}iframe{width:100%;height:690px;border:0;border-radius:12px;background:#fff}.row{display:flex;gap:28px;flex-wrap:wrap}strong{font-size:24px}
+</style><main><h1>Kryptex Sync</h1><div class="dim">Rentowność co 30 minut · wypłaty co 6 godzin</div>
+<div class="box"><div id="status">Łączenie…</div><div class="row"><p>Prognoza dzienna<br><strong id="daily">—</strong></p><p>Otrzymane USDC<br><strong id="paid">—</strong></p></div><small id="dates"></small></div>
+<button onclick="action('login')">Otwórz logowanie</button><button onclick="action('done')">Zalogowano — rozpocznij odczyt</button><button onclick="action('refresh')">Odśwież teraz</button>
+<p class="dim">Zaloguj się ręcznie w poniższym oknie Kryptex i dokończ weryfikację. Gdy zobaczysz swoje konto, kliknij „Zalogowano — rozpocznij odczyt”. Sesja pozostaje w tej aplikacji. Aplikacja nie zleca wypłat.</p>
+<div id="browser"></div><p id="message"></p></main><script>
+const csrf='__CSRF__';
+function date(s){return s?new Date(s).toLocaleString('pl-PL'):'brak odczytu'}
+async function action(name){document.getElementById('message').textContent='Proszę czekać…';try{const r=await fetch('action/'+name,{method:'POST',headers:{'X-Kryptex-CSRF':csrf}});if(r.status===403){location.reload();return}const d=await r.json();document.getElementById('message').textContent=d.message||'';await update()}catch(e){document.getElementById('message').textContent='Nie udało się połączyć z aplikacją.'}}
+async function update(){try{const d=await(await fetch('status',{cache:'no-store'})).json();document.getElementById('status').textContent=d.status.replaceAll('_',' ');document.getElementById('daily').textContent=d.profit.daily_pln==null?'—':d.profit.daily_pln.toLocaleString('pl-PL')+' zł';document.getElementById('paid').textContent=d.payouts.received?.USDC??'—';document.getElementById('dates').textContent='Rentowność (pula, bez logowania): '+date(d.profit_at)+' · Wypłaty z konta: '+date(d.payouts_at)+' ('+(d.payouts_status||'').replaceAll('_',' ')+')';const box=document.getElementById('browser');if(d.interactive&&!box.firstChild){const f=document.createElement('iframe');const path=(location.pathname.replace(/\/?$/,'/')+'vnc/websockify').replace(/^\//,'');f.src='vnc/vnc_lite.html?scale=true&path='+encodeURIComponent(path);box.appendChild(f)}if(!d.interactive)box.replaceChildren()}catch(e){document.getElementById('status').textContent='Brak połączenia'}}
+update();setInterval(update,5000);
+</script></html>
